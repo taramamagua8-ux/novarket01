@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<!-- Esta linea indica que estamos usando HTML5, la version mas moderna del lenguaje -->
+<html lang="es">
+<!-- El atributo lang="es" le dice al navegador que el contenido principal esta en español -->
+
+<head>
+    <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='img/NovamarketLogoDEFINITIVO.png') }}">
+    <!-- El head contiene configuraciones y enlaces a archivos externos que no se ven directamente -->
+    <meta charset="UTF-8">
+    <!-- El charset UTF-8 permite usar letras con acentos, eñes y otros simbolos sin que se vean raro -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Esto hace que la pagina se ajuste al ancho del dispositivo (celular, tablet) y se vea bien -->
+    <title>Gestionar Productos · NovaMarket</title>
+    <!-- El titulo que aparece en la pestaña del navegador -->
+    <link rel="icon" type="image/png" href="NovamarketLogoDEFINITIVO.png">
+    <!-- El icono pequeño que se muestra al lado del titulo en la pestaña -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Cargamos una fuente llamada Inter desde Google Fonts, para que los textos se vean bonitos y modernos -->
+    <style>
+        /* AQUI EMPIEZAN LOS ESTILOS CSS (todo lo que da color, forma y posicion a los elementos) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        /* El asterisco significa "todos los elementos". Les quitamos margenes y rellenos, y hacemos que el ancho incluya bordes y rellenos */
+
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Usamos la fuente Inter, y si no se puede cargar, usamos cualquier sans-serif */
+            background: linear-gradient(135deg, #c31432 0%, #240b36 100%);
+            /* Fondo con degradado que va de rojo a morado oscuro */
+            min-height: 100vh;
+            /* El fondo ocupa al menos toda la altura de la pantalla */
+            padding: 30px 20px;
+            /* Espacio alrededor de todo el contenido (arriba/abajo 30px, izquierda/derecha 20px) */
+        }
+
+        .contenedor {
+            max-width: 1300px;
+            /* El contenedor principal no crece mas de 1300 pixeles de ancho */
+            margin: 0 auto;
+            /* Centra el contenedor horizontalmente */
+        }
+
+        .form-card, .lista-productos {
+            background: white;
+            /* Fondo blanco para los cuadros de formulario y lista */
+            border-radius: 48px;
+            /* Bordes muy redondeados */
+            padding: 35px;
+            /* Espacio interno */
+            margin-bottom: 40px;
+            /* Separacion entre los cuadros */
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.3);
+            /* Sombra grande debajo */
+        }
+
+        h1 {
+            font-size: 2rem;
+            /* Tamaño de letra grande */
+            margin-bottom: 25px;
+            /* Espacio debajo del titulo */
+            border-left: 5px solid #c31432;
+            /* Una linea roja a la izquierda del titulo */
+            padding-left: 18px;
+            /* Separacion entre la linea y el texto */
+        }
+
+        .campo {
+            margin-bottom: 20px;
+            /* Separacion entre cada campo del formulario */
+        }
+
+        .campo label {
+            font-weight: 700;
+            /* Letra en negrita */
+            display: block;
+            /* La etiqueta ocupa toda la linea */
+            margin-bottom: 8px;
+            /* Espacio debajo de la etiqueta */
+            color: #2c3e50;
+            /* Color azul oscuro */
+        }
+
+        .campo input, .campo select {
+            width: 100%;
+            /* Ocupa todo el ancho disponible */
+            padding: 12px 18px;
+            /* Espacio interno */
+            border-radius: 60px;
+            /* Bordes muy redondeados (como una pastilla) */
+            border: 1px solid #ddd;
+            /* Borde gris clarito */
+            font-size: 0.95rem;
+            background: #fefefe;
+        }
+
+        .fila-doble, .fila-tres {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        /* La fila de dos columnas divide el espacio en dos partes iguales */
+
+        .fila-tres {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+        /* La fila de tres columnas divide el espacio en tres partes iguales */
+
+        .btn-subir {
+            background: #f39c12;
+            /* Color naranja */
+            border: none;
+            padding: 12px 25px;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #1e2a3e;
+        }
+        /* Estilo para botones secundarios (como el de agregar marca) */
+
+        .btn-guardar {
+            background: linear-gradient(95deg, #c31432, #240b36);
+            /* Degradado de rojo a morado */
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+        }
+        /* Boton principal para guardar el producto: ocupa todo el ancho y tiene colores llamativos */
+
+        .producto-item {
+            background: #f8fafc;
+            border-radius: 32px;
+            padding: 16px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        /* Cada producto en la lista se muestra como una tarjeta flexible */
+
+        .producto-imagen-mini {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            object-fit: cover;
+            background: #e2e8f0;
+            flex-shrink: 0;
+        }
+        /* Mini imagen del producto: cuadrada, redondeada, y no se encoje */
+
+        .producto-info {
+            flex: 2;
+            /* Toma el espacio disponible */
+        }
+
+        .producto-nombre {
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .producto-precio {
+            color: #c31432;
+            font-weight: 700;
+        }
+
+        .stock-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 5px 10px;
+            border-radius: 40px;
+            margin-top: 8px;
+        }
+        /* Control para ajustar el stock: un input y un boton */
+
+        .stock-input {
+            width: 70px;
+            padding: 6px;
+            border-radius: 30px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+
+        .btn-actualizar-stock {
+            background: #3498db;
+            border: none;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        .btn-eliminar {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .volver {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn-volver {
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 10px 32px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /*footer {
+            text-align: center;
+            margin-top: 35px;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.75rem;
+        }*/
+
+        /* Para pantallas pequeñas (celulares), las filas de varias columnas se convierten en una sola columna */
+        @media (max-width: 700px) {
+            .fila-doble, .fila-tres { grid-template-columns: 1fr; }
+            .producto-item { flex-direction: column; align-items: flex-start; }
+        }
+
+        /* Estilos para la barra de navegacion y el modelo 3D */
+        .navbar-contenedor{
+            position: relative;
+            width: 100%;
+        }
+
+        .navbar-imagen{
+            width: 100%;
+            display: block;
+        }
+
+        .contenedor-3d{
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            width: 120px;
+            height: 120px;
+        }
+
+        .objeto-3d{
+            width: 100%;
+            height: 100%;
+        }
+        .navbar-contenedor{
+    position: relative;
+    width: 100%;
+}
+
+.navbar-imagen{
+    width: 100%;
+    display: block;
+}
+
+.contenedor-3d{
+    position: absolute;
+    top: 10px;
+    left: 20px;
+    width: 120px;
+    height: 120px;
+}
+
+.objeto-3d{
+    width: 100%;
+    height: 100%;
+}
+
+.pie-pagina {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 30px 50px;
+            width: 100%;
+            background: linear-gradient(90deg, #4e0202 0%, #801627 50%, #05304f 100%);
+            border-top: 2px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        .pie-logo {
+            height: 70px;
+            width: auto;
+            object-fit: contain;
+            opacity: 0.9;
+        }
+        
+        .pie-mensaje {
+            font-family: 'Anton', sans-serif;
+            font-size: 25px;
+            letter-spacing: 4px;
+            text-align: center;
+            text-transform: uppercase;
+            background: white;
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: brilloTexto 4s linear infinite;
+        }
+
+    </style>
+</head>
+<body>
+    <!--<header class="navbar-contenedor">
+
+    <img src="navbar.png" alt="Navbar" class="navbar-imagen">
+
+    <div class="contenedor-3d">
+        <model-viewer
+            class="objeto-3d"
+            src="LogoNovarket5.glb"
+            camera-control
+            interaction-prompt="none"
+            camera-orbit="0deg 75deg auto"
+            field-of-view="40deg"
+            auto-rotate
+            rotation-per-second="30deg">
+        </model-viewer>
+    </div>
+
+</header>-->
+    <!-- AQUI EMPIEZA EL CONTENIDO VISIBLE DE LA PAGINA -->
+    <!-- Nota: en este codigo no se incluye el header con el modelo 3D, solo el contenedor principal -->
+    <div class="contenedor">
+        <!-- Formulario para agregar un nuevo producto -->
+        <form
+            class="form-card"
+            method="POST"
+            enctype="multipart/form-data"
+        >
+            <h1>Agregar Producto</h1>
+            <div class="campo">
+                <label>Nombre del producto</label>
+                <input type="text" name="nombre" required placeholder="Ej: Galletas">
+            </div>
+            <div class="fila-tres">
+                <div class="campo">
+                    <label>Precio (MXN)</label>
+                    <input
+                        type="number"
+                        name="precio"
+                        step="0.01"
+                        required
+                    >
+                </div>
+                <div class="campo">
+                    <label>Stock (cantidad)</label>
+                    <input type="number" name="stock" step="1" value="0" placeholder="Ej: 10">
+                </div>
+                <div class="campo">
+                    <label>Marca</label>
+                    <div style="display: flex; gap: 10px;">
+                        <select name="marca" style="flex:2;">
+                            <option value="Gamesa">Gamesa</option>
+                            <option value="Barcel">Barcel</option>
+                            <option value="Nike">Nike</option>
+                            <option value="Adidas">Adidas</option>
+                            <option value="Genérica">Otra</option>
+                        </select>
+                        <input type="text" id="nuevaMarca" placeholder="Nueva" style="flex:1;">
+                        <button type="button" id="agregarMarcaBtn" class="btn-subir" style="padding: 0 15px;">+</button>
+                    </div>
+                </div>
+            </div>
+            <div class="fila-doble">
+                <div class="campo">
+                    <label>Peso (kg / g)</label>
+                    <input type="text" name="peso" placeholder="Ej: 500g">
+                </div>
+                <div class="campo">
+                    <label>Tamaño (cm)</label>
+                    <input type="text" name="tamano" placeholder="Ej: 20x10">
+                </div>
+            </div>
+            <div class="campo">
+                <label>Tipo / Categoría</label>
+                <select name="tipo_producto">
+                    <option>Comida</option>
+                    <option>Ropa</option>
+                    <option>Tecnología</option>
+                    <option>Papelería</option>
+                    <option>Farmacia</option>
+                    <option>Hogar</option>
+                    <option>Otro</option>
+                </select>
+            </div>
+            <div class="campo">
+                <label>Imagen del producto</label>
+                <input
+                    type="file"
+                    name="imagen"
+                    accept="image/*"
+                >
+                <!-- Este div mostrara una vista previa de la imagen seleccionada -->
+                <div id="vistaImagen" style="margin-top: 10px;"></div>
+            </div>
+            <button
+                type="submit"
+                class="btn-guardar">
+                Guardar Producto
+            </button>
+            
+        </div>
+        </form>
+
+        <!-- Lista de productos ya guardados -->
+        <div class="lista-productos">
+            <h1>Mis Productos</h1>
+            <div id="listaProductosContainer">
+
+            {% for producto in productos %}
+
+            <div class="producto-item">
+
+                {% if producto.imagen %}
+                <img
+                    class="producto-imagen-mini"
+                    src="{{ url_for('static', filename='productos/' + producto.imagen) }}"
+                    alt="{{ producto.nombre }}"
+                >
+                {% endif %}
+
+                <div class="producto-info">
+
+                    <div class="producto-nombre">
+                        {{ producto.nombre }}
+                    </div>
+
+                    <div class="producto-precio">
+                        ${{ producto.precio }}
+                    </div>
+
+                    <div>
+                        Marca: {{ producto.Marca }}
+                    </div>
+
+                    <div>
+                        Peso: {{ producto.Peso }}
+                    </div>
+
+                    <div>
+                        Tamaño: {{ producto.Tamaño }}
+                    </div>
+
+                    <div>
+                        Categoría: {{ producto.tipo_producto }}
+                    </div>
+
+                    <div>
+                        Stock: {{ producto.stock }}
+                    </div>
+
+                </div>
+
+            <div style="margin-top:15px; display:flex; gap:10px;">
+
+    <a
+        href="{{ url_for('editar_producto', id_producto=producto.id_producto) }}"
+        class="btn-subir"
+        style="text-decoration:none;"
+    >
+        Editar
+    </a>
+
+    <form
+        action="{{ url_for('eliminar_producto', id_producto=producto.id_producto) }}"
+        method="POST"
+    >
+        <button type="submit" class="btn-eliminar">
+            Eliminar
+        </button>
+    </form>
+
+</div>
+
+            </div>
+
+            {% endfor %}
+
+            
+        </div>
+
+        <!-- Boton para regresar a la pagina anterior -->
+       <div class="volver">
+            <a href="{{ url_for('menu_vendedor') }}" class="btn-volver">
+                ← Volver al panel
+            </a>
+        </div>
+        <!--<footer>NovaMarket · Gestiona tus productos</footer>-->
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- AQUI EMPIEZA EL JAVASCRIPT (la parte mas importante, explicamos linea por linea) -->
+    <!-- ================================================================ -->
+    <!--<script>
+        // Declaramos dos arreglos globales para guardar los productos y las marcas
+        let productos = [];   // Aqui guardaremos todos los productos (cada producto es un objeto)
+        let marcas = [];      // Aqui guardaremos la lista de marcas disponibles
+
+        // --- FUNCION PARA CARGAR LAS MARCAS DESDE EL LOCALSTORAGE ---
+        // El localStorage es un espacio que el navegador nos da para guardar datos
+        // aunque cerremos la pagina, los datos siguen ahi
+        function cargarMarcas() {
+            // Intentamos obtener el dato guardado con la clave 'marcasDisponibles'
+            const stored = localStorage.getItem('marcasDisponibles');
+            // Si existe, lo convertimos de texto a arreglo usando JSON.parse
+            // Si no existe, usamos una lista de marcas por defecto
+            marcas = stored ? JSON.parse(stored) : ["Gamesa", "Barcel", "Nike", "Adidas", "Genérica"];
+            // Guardamos la lista (por si acaso no existia) en el localStorage
+            localStorage.setItem('marcasDisponibles', JSON.stringify(marcas));
+            // Llamamos a la funcion que actualiza el menu desplegable (select) con las marcas
+            actualizarSelectMarcas();
+        }
+
+        // --- FUNCION PARA ACTUALIZAR EL SELECT DE MARCAS ---
+        function actualizarSelectMarcas() {
+            // Obtenemos el elemento select del HTML por su id
+            const select = document.getElementById('marcaSelect');
+            // Vaciamos todo lo que tenga dentro
+            select.innerHTML = '<option value="">Seleccionar marca</option>';
+            // Recorremos el arreglo de marcas uno por uno
+            marcas.forEach(m => {
+                // Creamos una nueva opcion y la agregamos al select
+                select.appendChild(new Option(m, m));
+            });
+        }
+
+        // --- FUNCION PARA AGREGAR UNA NUEVA MARCA ---
+        function agregarNuevaMarca() {
+            // Obtenemos el texto que el usuario escribio en el input de nueva marca
+            const nueva = document.getElementById('nuevaMarca').value.trim();
+            // trim() quita espacios al principio y final
+            if (nueva && !marcas.includes(nueva)) {
+                // Si el campo no esta vacio y la marca no existe ya en la lista
+                marcas.push(nueva); // La agregamos al arreglo
+                // Guardamos el arreglo actualizado en localStorage
+                localStorage.setItem('marcasDisponibles', JSON.stringify(marcas));
+                // Refrescamos el select para que aparezca la nueva marca
+                actualizarSelectMarcas();
+                // Limpiamos el input de nueva marca
+                document.getElementById('nuevaMarca').value = '';
+                alert('Marca agregada');
+            } else {
+                // Si la marca ya existe o el campo esta vacio, mostramos un mensaje
+                alert('Marca ya existe o vacía');
+            }
+        }
+
+        // --- FUNCION PARA CARGAR LOS PRODUCTOS DESDE LOCALSTORAGE ---
+        function cargarProductos() {
+            // Buscamos en localStorage la lista de productos con la clave 'productosLocal'
+            const stored = localStorage.getItem('productosLocal');
+            // Si hay algo, lo convertimos a arreglo; si no, arreglo vacio
+            productos = stored ? JSON.parse(stored) : [];
+            // Aseguramos que cada producto tenga un campo "stock" (por si los productos antiguos no lo tenian)
+            productos = productos.map(p => ({ ...p, stock: p.stock !== undefined ? p.stock : 0 }));
+            // Guardamos los productos actualizados (para que los que no tenian stock ahora tengan stock 0)
+            guardarProductosEnStorage();
+            // Dibujamos la lista de productos en pantalla
+            renderizarListaProductos();
+        }
+
+        // --- FUNCION PARA GUARDAR LOS PRODUCTOS EN LOCALSTORAGE ---
+        function guardarProductosEnStorage() {
+            // Convertimos el arreglo de productos a texto (formato JSON) y lo guardamos
+            localStorage.setItem('productosLocal', JSON.stringify(productos));
+            // Volvemos a dibujar la lista para reflejar los cambios
+            renderizarListaProductos();
+        }
+
+        // --- FUNCION PARA CONVERTIR UNA IMAGEN A TEXTO (base64) ---
+        // Esto se usa para guardar la imagen dentro del localStorage, porque solo podemos guardar texto
+        function fileToBase64(file) {
+            // Esta funcion retorna una promesa (algo que se resuelve en el futuro)
+            return new Promise(resolve => {
+                // Creamos un lector de archivos
+                const reader = new FileReader();
+                // Cuando termine de leer el archivo, se ejecuta esta funcion
+                reader.onloadend = () => resolve(reader.result);
+                // Le decimos que lea el archivo como una URL de datos (base64)
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // --- FUNCION PARA AGREGAR UN NUEVO PRODUCTO (la mas importante) ---
+        async function agregarProducto() {
+            // Obtenemos el valor del input nombre y le quitamos espacios al inicio y final
+            const nombre = document.getElementById('nombreProducto').value.trim();
+            // Obtenemos el precio (como texto)
+            const precio = document.getElementById('precio').value;
+            // Obtenemos el stock y lo convertimos a numero entero; si no vale nada, ponemos 0
+            let stock = parseInt(document.getElementById('stock').value) || 0;
+            // Obtenemos la marca seleccionada en el select
+            let marcaFinal = document.getElementById('marcaSelect').value;
+            // Obtenemos la nueva marca manual que escribio el usuario
+            const nuevaMarca = document.getElementById('nuevaMarca').value.trim();
+            
+            // Si el usuario escribio una nueva marca y esa marca no existe en la lista
+            if (nuevaMarca && !marcas.includes(nuevaMarca)) {
+                marcas.push(nuevaMarca);                // La agregamos
+                localStorage.setItem('marcasDisponibles', JSON.stringify(marcas)); // Guardamos
+                actualizarSelectMarcas();                // Actualizamos el select
+                marcaFinal = nuevaMarca;                 // Usamos la nueva marca
+                document.getElementById('nuevaMarca').value = ''; // Limpiamos el input
+            } else if (nuevaMarca) {
+                // Si la marca que escribio ya existe, la usamos igual
+                marcaFinal = nuevaMarca;
+            }
+            
+            // Verificamos que hayamos elegido o creado una marca
+            if (!marcaFinal) {
+                alert('Selecciona o agrega marca');
+                return; // Salimos de la funcion
+            }
+            
+            // Obtenemos peso, tamaño y tipo
+            const peso = document.getElementById('peso').value.trim();
+            const tamanio = document.getElementById('tamanio').value.trim();
+            const tipo = document.getElementById('tipoProducto').value;
+            
+            // Obtenemos el input de imagen
+            const imagenInput = document.getElementById('imagenProducto');
+            let imagenBase64 = null;
+            // Si el usuario selecciono al menos una imagen
+            if (imagenInput.files.length) {
+                // Convertimos la imagen a texto base64 (esperamos a que termine con await)
+                imagenBase64 = await fileToBase64(imagenInput.files[0]);
+            }
+            
+            // Validamos que el nombre y precio no esten vacios
+            if (!nombre || !precio) {
+                alert('Nombre y precio obligatorios');
+                return;
+            }
+            
+            // Creamos el objeto con todos los datos del producto
+            const nuevo = {
+                id: Date.now(),               // Identificador unico basado en la fecha actual
+                nombre: nombre,
+                precio: parseFloat(precio),   // Convertimos a numero decimal
+                stock: stock,
+                marca: marcaFinal,
+                peso: peso,
+                tamanio: tamanio,
+                tipo: tipo,
+                imagen: imagenBase64
+            };
+            
+            // Agregamos el nuevo producto al arreglo de productos
+            productos.push(nuevo);
+            // Guardamos en localStorage y actualizamos la lista en pantalla
+            guardarProductosEnStorage();
+            
+            // --- LIMPIAR EL FORMULARIO despues de guardar ---
+            document.getElementById('nombreProducto').value = '';
+            document.getElementById('precio').value = '';
+            document.getElementById('stock').value = '0';
+            document.getElementById('peso').value = '';
+            document.getElementById('tamanio').value = '';
+            document.getElementById('imagenProducto').value = '';
+            document.getElementById('vistaImagen').innerHTML = '';
+            alert('Producto guardado');
+        }
+
+        // --- FUNCION PARA ELIMINAR UN PRODUCTO ---
+        function eliminarProducto(id) {
+            // Filtramos el arreglo: conservamos solo los productos con id diferente al que queremos borrar
+            productos = productos.filter(p => p.id !== id);
+            // Guardamos los cambios y actualizamos la lista
+            guardarProductosEnStorage();
+        }
+
+        // --- FUNCION PARA ACTUALIZAR EL STOCK DE UN PRODUCTO ---
+        function actualizarStock(id, nuevoStock) {
+            // Buscamos el producto que tiene ese id
+            const producto = productos.find(p => p.id === id);
+            if (producto) {
+                // Actualizamos el stock, pero nos aseguramos de que sea un numero positivo o cero
+                producto.stock = Math.max(0, parseInt(nuevoStock) || 0);
+                // Guardamos los cambios
+                guardarProductosEnStorage();
+            }
+        }
+
+        // --- FUNCION PARA DIBUJAR LA LISTA DE PRODUCTOS EN PANTALLA ---
+        function renderizarListaProductos() {
+            // Obtenemos el contenedor donde se mostraran los productos
+            const container = document.getElementById('listaProductosContainer');
+            // Si no hay productos, mostramos un mensaje
+            if (!productos.length) {
+                container.innerHTML = '<p style="text-align:center; padding:20px;">No hay productos aún. Agrega uno arriba.</p>';
+                return;
+            }
+            
+            // Variable para ir acumulando el HTML
+            let html = '';
+            // Recorremos cada producto del arreglo
+            productos.forEach(prod => {
+                // Si el producto tiene imagen, usamos esa, si no, una imagen de marcador de posicion
+                const imgSrc = prod.imagen || 'https://placehold.co/80x80?text=Sin+foto';
+                // Vamos armando la tarjeta del producto
+                html += `
+                    <div class="producto-item">
+                        <img class="producto-imagen-mini" src="${imgSrc}" alt="${escapeHtml(prod.nombre)}" onerror="this.src='https://placehold.co/80x80?text=Error'">
+                        <div class="producto-info">
+                            <div class="producto-nombre">${escapeHtml(prod.nombre)}</div>
+                            <div>$${prod.precio} | ${escapeHtml(prod.marca)} | ${escapeHtml(prod.tipo)}</div>
+                            <div>${escapeHtml(prod.peso)} | ${escapeHtml(prod.tamanio)}</div>
+                            <div class="stock-control">
+                                <span> Stock:</span>
+                                <input type="number" class="stock-input" id="stock-${prod.id}" value="${prod.stock}" min="0" step="1">
+                                <button class="btn-actualizar-stock" data-id="${prod.id}">Actualizar</button>
+                            </div>
+                        </div>
+                        <button class="btn-eliminar" data-id="${prod.id}">Eliminar</button>
+                    </div>
+                `;
+            });
+            // Insertamos todo el HTML generado en el contenedor
+            container.innerHTML = html;
+            
+            // --- ASIGNAR EVENTOS A LOS BOTONES DE ELIMINAR ---
+            document.querySelectorAll('.btn-eliminar').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    eliminarProducto(id);
+                });
+            });
+            
+            // --- ASIGNAR EVENTOS A LOS BOTONES DE ACTUALIZAR STOCK ---
+            document.querySelectorAll('.btn-actualizar-stock').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    const input = document.getElementById(`stock-${id}`);
+                    const nuevoStock = parseInt(input.value);
+                    actualizarStock(id, nuevoStock);
+                });
+            });
+        }
+
+        // --- FUNCION PARA ESCAPAR CARACTERES ESPECIALES (seguridad) ---
+        // Convierte caracteres como < > & en su version segura para que el usuario no pueda inyectar codigo malicioso
+        function escapeHtml(str) {
+            return str ? String(str).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m])) : '';
+        }
+
+        // --- PREVISUALIZAR LA IMAGEN CUANDO EL USUARIO LA SELECCIONA ---
+        document.getElementById('imagenProducto').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    // Mostramos una miniatura de la imagen en el div vistaImagen
+                    document.getElementById('vistaImagen').innerHTML = `<img src="${ev.target.result}" style="max-width:100px; border-radius:16px;">`;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // Si no hay archivo, limpiamos la vista previa
+                document.getElementById('vistaImagen').innerHTML = '';
+            }
+        });
+
+        // --- ASIGNAR EVENTOS A LOS BOTONES DEL FORMULARIO ---
+        document.getElementById('agregarMarcaBtn').addEventListener('click', agregarNuevaMarca);
+        document.getElementById('guardarProductoBtn').addEventListener('click', agregarProducto);
+
+        // --- FUNCIONES DE INICIALIZACION (se ejecutan al cargar la pagina) ---
+        cargarMarcas();    // Cargamos las marcas desde localStorage
+        cargarProductos(); // Cargamos los productos desde localStorage
+    </script>-->
+
+<footer class="pie-pagina">
+        <img src="{{ url_for('static', filename='img/CM360logo.webp') }}"
+             alt="Conecta Mercado 360" class="pie-logo" loading="lazy">
+        <h2 class="pie-mensaje">¡Damos gracias a todos los locatarios que nos
+            <br>permitieron usar su información para esta página web!</h2>
+        <img src="{{ url_for('static', filename='img/novalogoBLANCO.webp') }}"
+             alt="Novarket" class="pie-logo" loading="lazy">
+</footer>
+
+</body>
+</html>

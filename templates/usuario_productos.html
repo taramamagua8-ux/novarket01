@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<!-- Le decimos al navegador que usamos HTML5, la version mas reciente -->
+<html lang="es">
+<!-- El idioma principal de la pagina es español, util para traductores y navegadores -->
+
+<head>
+    <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='img/NovamarketLogoDEFINITIVO.png') }}">
+    <!-- El head contiene configuraciones e informacion que no se ve directamente en la pantalla -->
+    <meta charset="UTF-8">
+    <!-- Con este charset podemos usar letras con acentos, ñ, y simbolos especiales -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Esto hace que la pagina se adapte al ancho del dispositivo (celular, tablet) y no se vea desordenada -->
+    <title>Productos · NovaMarket</title>
+    <!-- El titulo que aparece en la pestaña del navegador -->
+    <link rel="icon" type="image/png" href="NovamarketLogoDEFINITIVO.png">
+    <!-- El icono pequeño que se muestra al lado del titulo en la pestaña -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Cargamos una fuente llamada Inter desde Google Fonts, para que la pagina se vea mas moderna y uniforme -->
+    <style>
+        /* A partir de aqui empieza el CSS (estilos) que da color y forma a la pagina */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        /* El asterisco significa "todos los elementos". Quitamos margenes y rellenos, y hacemos que el ancho incluya bordes y rellenos */
+
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Usamos la fuente Inter o cualquier sans-serif si no carga */
+            background: linear-gradient(135deg, #c31432 0%, #240b36 100%);
+            /* Fondo con degradado que va de rojo a morado oscuro */
+            min-height: 100vh;
+            /* El fondo ocupa al menos toda la altura de la ventana */
+            padding: 30px 20px;
+            /* Espacio interno alrededor de todo el contenido */
+        }
+
+        .contenedor { max-width: 1300px; margin: 0 auto; }
+        /* El contenedor principal tiene un ancho maximo de 1300 pixeles y se centra automaticamente */
+
+        .card-local, .catalogo {
+            background: rgba(255,255,255,0.96);
+            /* Fondo blanco casi opaco */
+            border-radius: 48px;
+            /* Bordes muy redondeados */
+            margin-bottom: 40px;
+            /* Separacion entre estos cuadros y lo que sigue */
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.3);
+            /* Sombra debajo del cuadro */
+            overflow: hidden;
+            /* Si algo se sale del cuadro, se esconde */
+        }
+
+        .contenido-local { padding: 35px; }
+        /* Espacio interno para el contenido del local */
+
+        .foto-perfil { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin-bottom: 15px; }
+        /* Estilo de la foto de perfil: cuadrado de 100x100, circular, la imagen se ajusta sin deformarse, con margen abajo */
+
+        .nombre-local { font-size: 2rem; font-weight: 800; }
+        /* Nombre del local: grande y negrita */
+
+        .badge-tipo { background: #f39c12; display: inline-block; padding: 5px 18px; border-radius: 60px; font-weight: 600; }
+        /* Una etiqueta redondeada naranja para mostrar el tipo de productos */
+
+        .datos-completos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px,1fr)); gap: 12px; margin: 20px 0; }
+        /* Los datos del local se organizan en una cuadricula que se ajusta automaticamente, cada columna minimo 250px */
+
+        .dato-item { background: #f8fafc; padding: 10px 18px; border-radius: 40px; }
+        /* Cada dato individual tiene fondo gris clarito y bordes redondeados */
+
+        .eslogan { background: #fef3c7; padding: 12px 20px; border-radius: 60px; font-style: italic; }
+        /* El eslogan tiene fondo amarillo claro, bordes redondeados y letra cursiva */
+
+        .catalogo { padding: 35px; }
+        /* Espacio interno para la seccion de catalogo */
+
+        .titulo-catalogo { font-size: 1.8rem; font-weight: 700; margin-bottom: 28px; border-left: 5px solid #c31432; padding-left: 18px; }
+        /* Titulo del catalogo grande, con una linea roja a la izquierda */
+
+        .grid-productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+        /* La cuadricula de productos: cada tarjeta minimo 280px y se estira */
+
+        .tarjeta-producto {
+            background: white;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 12px 24px -12px rgba(0,0,0,0.12);
+            transition: transform 0.2s;
+            border: 1px solid #edf2f7;
+        }
+        /* Cada tarjeta de producto: fondo blanco, bordes redondeados, sombra suave, y una animacion al pasar el mouse */
+
+        .tarjeta-producto:hover { transform: translateY(-6px); }
+        /* Al poner el mouse encima, la tarjeta se levanta un poco (efecto flotante) */
+
+        .producto-imagen { width: 100%; height: 200px; object-fit: cover; background: #f1f5f9; }
+        /* La imagen del producto ocupa todo el ancho, alto fijo de 200px, se recorta sin deformarse */
+
+        .producto-info { padding: 20px; }
+        /* Espacio interno para la informacion del producto */
+
+        .producto-nombre { font-size: 1.3rem; font-weight: 800; margin-bottom: 8px; }
+        .producto-precio { font-size: 1.4rem; font-weight: 700; color: #c31432; margin: 10px 0; }
+        .stock-badge {
+            background: #e2e8f0;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        /* Una etiqueta redondeada para mostrar el stock */
+
+        .producto-detalle { font-size: 0.85rem; color: #475569; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 12px; }
+        /* Detalles del producto: marca, peso, tamaño, etc., en una fila flexible */
+
+        .btn-ver {
+            background: #1e2f3f;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 10px;
+            border-radius: 40px;
+            font-weight: 600;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+        /* Boton para ver o contactar por el producto: fondo azul oscuro, ancho completo, redondeado */
+
+        .btn-ver:hover { background: #f39c12; color: #1e2a3e; }
+        /* Al pasar el mouse, el boton se vuelve naranja con texto oscuro */
+
+        .sin-productos { text-align: center; padding: 60px; background: #f8fafc; border-radius: 40px; }
+        /* Mensaje cuando no hay productos: centrado, con fondo gris claro y bordes redondeados */
+
+        .volver { text-align: center; margin-top: 30px; }
+        .btn-volver {
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 10px 32px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        /* Boton para volver a la pagina anterior: semi transparente con efecto de vidrio esmerilado */
+
+        footer { text-align: center; margin-top: 35px; color: rgba(255,255,255,0.6); }
+        /* Pie de pagina: texto centrado, color blanco semi transparente */
+
+        @media (max-width:700px){ .grid-productos { grid-template-columns: 1fr; } }
+        /* En pantallas pequeñas (menos de 700px), la cuadricula de productos se convierte en una sola columna */
+
+        /* Estilos para la barra de navegacion con el modelo 3D */
+        .navbar-contenedor{
+            position: relative;
+            width: 100%;
+        }
+        .navbar-imagen{
+            width: 100%;
+            display: block;
+        }
+        .contenedor-3d{
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            width: 120px;
+            height: 120px;
+        }
+        .objeto-3d{
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- BARRA DE NAVEGACION con modelo 3D -->
+    <header class="navbar-contenedor">
+        <!-- Imagen de fondo de la barra -->
+        <img src="navbar.png" alt="Navbar" class="navbar-imagen">
+        <!-- Contenedor para el objeto 3D -->
+        <div class="contenedor-3d">
+            <!-- Modelo 3D que rota automaticamente -->
+            <model-viewer
+                class="objeto-3d"
+                src="LogoNovarket5.glb"
+                camera-control
+                interaction-prompt="none"
+                camera-orbit="0deg 75deg auto"
+                field-of-view="40deg"
+                auto-rotate
+                rotation-per-second="30deg">
+            </model-viewer>
+        </div>
+    </header>
+
+    <!-- Contenedor principal de todo el contenido -->
+    <div class="contenedor">
+        <!-- Aqui se va a mostrar la informacion del local (viene del JavaScript) -->
+        <div id="infoLocal"></div>
+
+        <!-- Seccion del catalogo de productos -->
+        <div class="catalogo">
+            <div class="titulo-catalogo">Productos disponibles</div>
+            <!-- Aqui se van a listar los productos (llenado por JavaScript) -->
+            <div id="productosContainer"><div class="sin-productos">Cargando productos...</div></div>
+        </div>
+
+        <!-- Boton para regresar a la pagina anterior -->
+        <div class="volver"><button class="btn-volver" onclick="history.back()">← Volver al inicio</button></div>
+        <footer>NovaMarket · Descubre productos locales</footer>
+    </div>
+
+    <!-- IMPORTANTE: El codigo JavaScript empieza aqui. Explicaremos linea por linea -->
+    <script>
+        // ============================================================
+        // FUNCION PARA CARGAR LOS DATOS DEL LOCAL DESDE LOCALSTORAGE
+        // ============================================================
+        // localStorage es como una pequeña base de datos que guarda informacion en el navegador
+        // aunque cierres la pagina, los datos siguen ahi
+        function cargarLocal() {
+            // Intentamos obtener el dato guardado con la clave 'vendorLocalData'
+            const stored = localStorage.getItem('vendorLocalData');
+            // Si existe, lo convertimos de texto a objeto (JSON.parse) y lo devolvemos
+            // Si no existe, devolvemos null (que significa "nada")
+            return stored ? JSON.parse(stored) : null;
+        }
+
+        // ============================================================
+        // FUNCION PARA ESCAPAR CARACTERES ESPECIALES Y EVITAR ATAQUES
+        // ============================================================
+        // Si un usuario escribe codigo HTML malicioso, esta funcion lo convierte en texto seguro
+        function escapeHtml(str) {
+            // Si el texto existe, reemplazamos & < > por sus versiones seguras
+            // Si no hay texto, devolvemos un string vacio
+            return str ? String(str).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m])) : '';
+        }
+
+        // ============================================================
+        // FUNCION PARA MOSTRAR LA INFORMACION DEL LOCAL EN PANTALLA
+        // ============================================================
+        function mostrarInfoLocal() {
+            // Obtenemos los datos del local llamando a la funcion cargarLocal()
+            const datos = cargarLocal();
+            // Obtenemos el contenedor HTML donde se va a dibujar la informacion
+            const container = document.getElementById('infoLocal');
+            
+            // Si no hay datos (el vendedor aun no registra su local)
+            if (!datos) {
+                // Mostramos un mensaje amigable diciendo que el local no esta registrado
+                container.innerHTML = `<div class="card-local"><div class="contenido-local"><div class="nombre-local">— Local sin registrar —</div><div class="eslogan">Esperando que un vendedor registre su local</div></div></div>`;
+                return; // Salimos de la funcion
+            }
+            
+            // Si SI hay datos, creamos el HTML con toda la informacion del local
+            // Usamos escapeHtml para cada dato que pueda venir del usuario (por seguridad)
+            container.innerHTML = `
+                <div class="card-local">
+                    <div class="contenido-local">
+                        <!-- Foto de perfil: si no tiene, usamos una imagen por defecto -->
+                        <img class="foto-perfil" src="${datos.fotoPerfilBase64 || 'img/user.png'}" onerror="this.src='img/user.png'">
+                        <div class="nombre-local">${escapeHtml(datos.nombreLocal || 'Sin nombre')}</div>
+                        <div class="badge-tipo">${escapeHtml(datos.tipoProducto || 'Productos')}</div>
+                        <div class="datos-completos">
+                            <div class="dato-item">Numero: ${escapeHtml(datos.numeroLocal || '---')}</div>
+                            <div class="dato-item">Horario: ${escapeHtml(datos.horario || 'No especificado')}</div>
+                            <div class="dato-item">Encargado: ${escapeHtml(datos.encargado || 'No disponible')}</div>
+                            <div class="dato-item">Telefono: ${escapeHtml(datos.telefono || '---')}</div>
+                        </div>
+                        <div class="eslogan">${escapeHtml(datos.eslogan || 'Descubre nuestros productos')}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // FUNCION PARA CARGAR Y MOSTRAR LOS PRODUCTOS DESDE LOCALSTORAGE
+        // ============================================================
+        function cargarProductos() {
+            // Obtenemos la lista de productos guardada con la clave 'productosLocal'
+            const stored = localStorage.getItem('productosLocal');
+            // Si hay productos, los convertimos a arreglo; si no, arreglo vacio
+            let productos = stored ? JSON.parse(stored) : [];
+            // Obtenemos el contenedor donde se pintaran los productos
+            const container = document.getElementById('productosContainer');
+            
+            // Si no hay productos, mostramos un mensaje y salimos
+            if (!productos.length) {
+                container.innerHTML = `<div class="sin-productos">Aún no hay productos publicados. Vuelve pronto.</div>`;
+                return;
+            }
+            
+            // Empezamos a construir el HTML
+            let html = `<div class="grid-productos">`;
+            // Recorremos cada producto del arreglo
+            productos.forEach(prod => {
+                // Definimos la imagen: si el producto tiene imagen (en base64) la usamos, si no, una imagen de relleno
+                const imagen = prod.imagen || 'https://placehold.co/400x300?text=Sin+imagen';
+                // Texto del stock: si hay mas de 0 unidades mostramos cuantas, si no, "Agotado"
+                const stockTexto = prod.stock > 0 ? `Stock: ${prod.stock} unidades` : 'Agotado';
+                // Si el stock es 0, agregamos un estilo extra de color rojo (opcional)
+                const stockClase = prod.stock > 0 ? '' : 'style="background:#fee2e2; color:#b91c1c;"';
+                // Armamos la tarjeta del producto
+                html += `
+                    <div class="tarjeta-producto">
+                        <img class="producto-imagen" src="${imagen}" alt="${escapeHtml(prod.nombre)}" onerror="this.src='https://placehold.co/400x300?text=Imagen+no+disponible'">
+                        <div class="producto-info">
+                            <div class="producto-nombre">${escapeHtml(prod.nombre)}</div>
+                            <div class="producto-precio">$${prod.precio}</div>
+                            <div class="stock-badge" ${stockClase}>${stockTexto}</div>
+                            <div class="producto-detalle">
+                                <span>Marca: ${escapeHtml(prod.marca)}</span>
+                                <span>Peso: ${escapeHtml(prod.peso)}</span>
+                                <span>Tamaño: ${escapeHtml(prod.tamanio)}</span>
+                                <span>Tipo: ${escapeHtml(prod.tipo)}</span>
+                            </div>
+                            <!-- Boton que al hacer clic muestra una alerta simulando contacto -->
+                            <button class="btn-ver" onclick="alert('Contacta al local para comprar: ${escapeHtml(prod.nombre)}')">Ver producto</button>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            // Insertamos todo el HTML en el contenedor
+            container.innerHTML = html;
+        }
+
+        // ============================================================
+        // EJECUTAMOS LAS FUNCIONES PRINCIPALES AL CARGAR LA PAGINA
+        // ============================================================
+        mostrarInfoLocal();  // Muestra los datos del local (si existen)
+        cargarProductos();   // Muestra la lista de productos (si existen)
+
+        // ============================================================
+        // ESCUCHAMOS CAMBIOS EN EL LOCALSTORAGE (desde otras pestañas)
+        // ============================================================
+        // Si el usuario modifica los productos o los datos del local en otra pestaña,
+        // esta pagina se actualiza automaticamente para reflejar los cambios
+        window.addEventListener('storage', (e) => {
+            // Verificamos si lo que cambio es la lista de productos o los datos del local
+            if (e.key === 'productosLocal' || e.key === 'vendorLocalData') {
+                // Si cambio cualquiera de esos, volvemos a cargar la informacion
+                mostrarInfoLocal();
+                cargarProductos();
+            }
+        });
+    </script>
+    <!-- Cargamos la libreria del modelo 3D (esto es aparte, no lo comentamos en detalle) -->
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.2.0/model-viewer.min.js"></script>
+</body>
+</html>

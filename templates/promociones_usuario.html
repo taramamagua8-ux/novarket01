@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='img/NovamarketLogoDEFINITIVO.png') }}">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Promociones Activas | NovaMarket</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+/* ========================= */
+/* FONDO NOVAMARKET */
+/* ========================= */
+
+@keyframes luzMovil{
+    0%{background-position:0% 0%;}
+    50%{background-position:100% 100%;}
+    100%{background-position:0% 0%;}
+}
+
+body{
+
+    background:
+    radial-gradient(
+        circle at center,
+        #bd122e 0%,
+        rgb(14,31,48) 70%
+    );
+
+    background-size:200% 200%;
+
+    animation:luzMovil 20s ease-in-out infinite;
+
+    min-height:100vh;
+
+    padding:40px;
+
+    color:white;
+}
+
+/* ENCABEZADO */
+
+header{
+    text-align:center;
+    margin-bottom:40px;
+}
+
+header h1{
+    font-size:3rem;
+    margin-bottom:10px;
+}
+
+header p{
+    color:rgba(255,255,255,.8);
+}
+
+/* CONTENEDOR */
+
+.promociones{
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(auto-fill,minmax(320px,1fr));
+
+    gap:25px;
+}
+
+/* TARJETAS */
+
+.tarjeta{
+
+    background:rgba(255,255,255,.08);
+
+    backdrop-filter:blur(15px);
+
+    border:1px solid rgba(255,255,255,.15);
+
+    border-radius:20px;
+
+    padding:25px;
+
+    box-shadow:
+    0 0 20px rgba(0,0,0,.25);
+
+    transition:.3s;
+}
+
+.tarjeta:hover{
+
+    transform:translateY(-5px);
+
+    border-color:
+    rgba(255,255,255,.4);
+}
+
+.nombre{
+
+    font-size:24px;
+
+    font-weight:bold;
+
+    margin-bottom:15px;
+}
+
+.descuento{
+
+    display:inline-block;
+
+    background:#ff1f4b;
+
+    padding:8px 15px;
+
+    border-radius:50px;
+
+    font-weight:bold;
+
+    margin-bottom:20px;
+}
+
+.precio-anterior{
+
+    color:#d4d4d4;
+
+    text-decoration:line-through;
+
+    margin-bottom:10px;
+
+    font-size:18px;
+}
+
+.precio-nuevo{
+
+    color:#7dffb3;
+
+    font-size:35px;
+
+    font-weight:bold;
+}
+
+/* MENSAJE */
+
+.vacio{
+
+    text-align:center;
+
+    padding:80px;
+
+    font-size:22px;
+
+    color:rgba(255,255,255,.8);
+}
+
+.pie-pagina {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 30px 50px;
+            width: 100%;
+            background: linear-gradient(90deg, #4e0202 0%, #801627 50%, #05304f 100%);
+            border-top: 2px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        .pie-logo {
+            height: 70px;
+            width: auto;
+            object-fit: contain;
+            opacity: 0.9;
+        }
+        
+        .pie-mensaje {
+            font-family: 'Anton', sans-serif;
+            font-size: 25px;
+            letter-spacing: 4px;
+            text-align: center;
+            text-transform: uppercase;
+            background: white;
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: brilloTexto 4s linear infinite;
+        }
+        
+/* ===========================
+   OPINIONES
+=========================== */
+
+#opiniones{
+    width:90%;
+    margin:60px auto;
+    color:white;
+}
+
+#opiniones h2,
+#opiniones h3{
+    color:#fff;
+    margin-bottom:20px;
+    font-weight:bold;
+}
+
+#opiniones form{
+    background:rgba(10,15,35,.45);
+    border:2px solid rgba(255,255,255,.08);
+    border-radius:15px;
+    padding:25px;
+    backdrop-filter:blur(6px);
+    margin-bottom:35px;
+}
+
+#opiniones input[type=text],
+#opiniones textarea{
+    width:100%;
+    padding:12px;
+    margin:10px 0 18px;
+    border:none;
+    border-radius:10px;
+    background:rgba(255,255,255,.12);
+    color:white;
+    font-size:15px;
+}
+
+#opiniones input[type=text]::placeholder,
+#opiniones textarea::placeholder{
+    color:#d7d7d7;
+}
+
+#opiniones textarea{
+    resize:none;
+}
+
+#opiniones label{
+    font-weight:bold;
+    color:white;
+}
+
+.recomienda{
+    display:flex;
+    gap:25px;
+    margin:15px 0 20px;
+}
+
+.recomienda label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+}
+
+#opiniones input[type=file]{
+    color:white;
+    margin:15px 0;
+}
+
+#opiniones button{
+    background:linear-gradient(90deg,#c1121f,#780000);
+    color:white;
+    border:none;
+    padding:12px 28px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:.3s;
+}
+
+#opiniones button:hover{
+    background:linear-gradient(90deg,#e63946,#a4161a);
+    transform:scale(1.03);
+}
+
+/* ===========================
+   TARJETAS DE OPINIONES
+=========================== */
+
+.opinion{
+    background:rgba(5,15,40,.55);
+    border-left:6px solid #d90429;
+    border-radius:15px;
+    padding:20px;
+    margin:25px 0;
+    box-shadow:0 0 15px rgba(0,0,0,.25);
+}
+
+.opinion h4{
+    margin:0;
+    color:#fff;
+    font-size:22px;
+}
+
+.opinion p{
+    margin:12px 0;
+    color:#ececec;
+    line-height:1.6;
+}
+
+.opinion img{
+    width:220px;
+    border-radius:12px;
+    margin-top:15px;
+    border:3px solid rgba(255,255,255,.15);
+}
+
+/* ===========================
+   RECOMENDACIÓN
+=========================== */
+
+.positiva{
+    display:inline-block;
+    background:#198754;
+    color:white;
+    padding:7px 15px;
+    border-radius:20px;
+    font-weight:bold;
+}
+
+.negativa{
+    display:inline-block;
+    background:#dc3545;
+    color:white;
+    padding:7px 15px;
+    border-radius:20px;
+    font-weight:bold;
+}
+
+.opinion hr{
+    margin-top:25px;
+    border:none;
+    border-top:1px solid rgba(255,255,255,.15);
+}
+.pie-pagina-redes {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 30px 50px;
+            width: 100%;
+            background: linear-gradient(90deg, #4e0202 0%, #801627 50%, #05304f 100%);
+            border-top: 2px solid rgba(255, 255, 255, 0.15);
+        }
+.pie-mensaje {
+            font-family: 'Anton', sans-serif;
+            font-size: 25px;
+            letter-spacing: 4px;
+            text-align: center;
+            text-transform: uppercase;
+            background: white;
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: brilloTexto 4s linear infinite;
+        }
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1> Promociones Activas</h1>
+
+    <p>Consulta las promociones disponibles en NovaMarket</p>
+
+    <a href="{{ url_for('menu_cliente') }}" style="color:white; display:inline-block; margin-top:12px;">← Volver al menú</a>
+
+</header>
+
+{% if promociones %}
+<div class="promociones">
+    {% for promocion in promociones %}
+    <div class="tarjeta">
+        <div class="nombre">{{ promocion.Marca }}</div>
+        <div class="descuento">{{ promocion.Descuento }}% OFF</div>
+        <div class="precio-anterior">Antes: ${{ '%.2f'|format(promocion.precio) }}</div>
+        <div class="precio-nuevo">Ahora: ${{ '%.2f'|format(promocion.Precio_total) }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="vacio">No hay promociones activas por el momento.</div>
+{% endif %}
+
+<section id="opiniones">
+
+    <h2>Opiniones de nuestros clientes</h2>
+
+    <form action="/guardar_opinion" method="POST" enctype="multipart/form-data">
+
+        <input
+            type="text"
+            name="nombre"
+            placeholder="Escribe tu nombre"
+            required>
+
+        <textarea
+            name="opinion"
+            placeholder="Escribe tu opinión"
+            rows="4"
+            required></textarea>
+
+        <label>¿Recomiendas este sitio web?</label>
+
+        <div class="recomienda">
+
+            <label>
+                <input
+                    type="radio"
+                    name="recomienda"
+                    value="Sí"
+                    required>
+                Sí
+            </label>
+
+            <label>
+                <input
+                    type="radio"
+                    name="recomienda"
+                    value="No">
+                No
+            </label>
+
+        </div>
+
+        <label>Agregar una imagen (opcional)</label>
+
+        <input
+            type="file"
+            name="imagen"
+            accept="image/*">
+
+        <button type="submit">
+            Enviar opinión
+        </button>
+
+    </form>
+
+    <br>
+
+    <h3>Opiniones</h3>
+
+    {% for op in opiniones %}
+
+    <div class="opinion">
+
+        <h4>{{ op.nombre }}</h4>
+
+        <p>{{ op.opinion }}</p>
+
+        {% if op.recomienda == "Sí" %}
+            <p class="positiva">✔ Recomienda este producto</p>
+        {% else %}
+            <p class="negativa">✖ No recomienda este producto</p>
+        {% endif %}
+
+        {% if op.imagen %}
+            <img
+                src="{{ url_for('static', filename='uploads/' + op.imagen) }}"
+                alt="Imagen de la opinión">
+        {% endif %}
+
+        <hr>
+
+    </div>
+
+    {% endfor %}
+
+</section>
+
+<footer class="pie-pagina">
+        <img src="{{ url_for('static', filename='img/CM360logo.webp') }}"
+             alt="Conecta Mercado 360" class="pie-logo" loading="lazy">
+        <h2 class="pie-mensaje">¡Damos gracias a todos los locatarios que nos
+            <br>permitieron usar su información para esta página web!</h2>
+        <img src="{{ url_for('static', filename='img/novalogoBLANCO.webp') }}"
+             alt="Novarket" class="pie-logo" loading="lazy">
+</footer>
+
+<footer class="pie-pagina-redes">
+    <div class="enlaces-redes">
+
+        <a href="https://youtube.com/@nova-eclipse-fgg?si=kAOr6HGGXCVVnyF4" target="_blank">
+            <i class="fab fa-youtube"></i> YouTube
+        </a>
+
+        <a href="https://www.instagram.com/empresasnovacorps?utm_source=qr" target="_blank">
+            <i class="fab fa-instagram"></i> Instagram
+        </a>
+
+    </div>
+</footer>
+
+</body>
+
+</html>

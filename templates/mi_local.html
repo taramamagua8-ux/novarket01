@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='img/NovamarketLogoDEFINITIVO.png') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Registro de Local - NovaMarket</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/NovamarketLogoDEFINITIVO.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mi_local.css') }}">
+    <style>
+        @keyframes luzMovil {
+            0%   { background-position: 0% 0%; }
+            50%  { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+        body {
+            background: radial-gradient(circle at center, #bd122e 0%, rgb(15, 58, 101) 70%);
+            background-size: 200% 200%;
+            animation: luzMovil 20s ease-in-out infinite;
+            color: rgb(0, 0, 0);
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+        }
+        .navbar-contenedor {
+            position: relative;
+            width: 100%;
+        }
+        .navbar-imagen {
+            width: 100%;
+            display: block;
+        }
+        .contenedor-3d {
+            position: absolute;
+            top: 0;
+            left: 20px;
+            width: 350px;
+            height: 250px;
+            z-index: 1000;
+        }
+        .objeto-3d {
+            width: 100%;
+            height: 100%;
+        }
+        .btn-accion {
+            background: #2c3e50;
+            border: none;
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 4px 6px 4px 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            text-decoration: none;
+        }
+        .btn-accion.editar  { background: #f39c12; }
+        .btn-accion.editar:hover { background: #e67e22; transform: scale(1.02); }
+        .btn-accion.borrar  { background: #e74c3c; }
+        .btn-accion.borrar:hover { background: #c0392b; transform: scale(1.02); }
+        .btn-accion.subir   { background: #27ae60; }
+        .btn-accion.subir:hover { background: #2ecc71; }
+        .btn-accion:hover   { filter: brightness(0.95); transform: translateY(-1px); }
+
+        .perfil-local {
+            background: #f9f9fc;
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .imagen-perfil {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            margin-bottom: 12px;
+            background: #ecf0f1;
+        }
+        .grupo-botones-perfil {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .galeria-moderna {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+        .media-card {
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .media-card img, .media-card video {
+            width: 100%;
+            max-height: 130px;
+            object-fit: cover;
+            background: #f0f2f5;
+        }
+        .media-card audio { width: 90%; margin: 10px auto; display: block; }
+        .card-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 0 10px;
+        }
+        .btn-mini {
+            background: #ecf0f1;
+            border: none;
+            border-radius: 40px;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .btn-mini.editar-mini { background: #f1c40f; color: #2c3e50; }
+        .btn-mini.borrar-mini { background: #e74c3c; color: white; }
+        .btn-mini:hover { opacity: 0.85; }
+
+        .imagen-principal-preview {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+            min-height: 60px;
+        }
+        .info-media {
+            font-size: 0.75rem;
+            color: #2c3e50;
+            font-weight: 500;
+            word-break: break-all;
+        }
+        .seccion-titulo {
+            border-left: 5px solid #f39c12;
+            padding-left: 12px;
+            margin: 20px 0 12px 0;
+        }
+        .guardar {
+            background: linear-gradient(135deg, #2c3e50, #1a2632);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 700;
+            margin-top: 20px;
+            width: 100%;
+            transition: 0.2s;
+        }
+        .guardar:hover { opacity: 0.9; transform: translateY(-1px); }
+        .volver-final { margin-top: 20px; text-align: center; }
+        .btn-volver-final {
+            background: #555;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Imagen actual en BD */
+        .img-actual {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid #27ae60;
+            display: block;
+            margin: 6px auto 4px;
+        }
+        .etiqueta-actual {
+            font-size: 0.7rem;
+            color: #27ae60;
+            font-weight: 700;
+            text-align: center;
+        }
+        .slot-galeria {
+            text-align: center;
+        }
+        .slot-galeria label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #2c3e50;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .slot-galeria input[type=file] {
+            font-size: 0.72rem;
+            max-width: 130px;
+        }
+
+        .pie-pagina {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 30px 50px;
+            width: 100%;
+            background: linear-gradient(90deg, #4e0202 0%, #801627 50%, #05304f 100%);
+            border-top: 2px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        .pie-logo {
+            height: 70px;
+            width: auto;
+            object-fit: contain;
+            opacity: 0.9;
+        }
+        
+        .pie-mensaje {
+            font-family: 'Anton', sans-serif;
+            font-size: 25px;
+            letter-spacing: 4px;
+            text-align: center;
+            text-transform: uppercase;
+            background: white;
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: brilloTexto 4s linear infinite;
+        }
+
+        .nombre-audio{
+            margin-top:8px;
+            padding:8px 12px;
+            border-radius:10px;
+            background:rgba(255,255,255,.08);
+            color:white;
+            font-size:14px;
+            text-align:center;
+            word-break:break-word;
+        }
+
+    </style>
+</head>
+<body>
+
+
+<!-- ═══════════ FORMULARIO PRINCIPAL ═══════════
+     enctype="multipart/form-data" es OBLIGATORIO para subir archivos
+═══════════════════════════════════════════════ -->
+<div class="contenedor">
+  <form action="{{ url_for('guardar_local') }}" method="POST" enctype="multipart/form-data">
+    <div class="formulario">
+
+        <h1>Información del Local</h1>
+
+        <!-- ── FOTO DE PERFIL ───────────────────────────────── -->
+        <div class="perfil-local">
+            <h2>Foto de Perfil del Local</h2>
+
+            {% if local and local.foto_perfil %}
+                <img src="{{ url_for('static', filename='fotos_local/' ~ local.foto_perfil) }}"
+                     id="vistaPerfil" class="imagen-perfil" alt="Foto perfil">
+                <div class="etiqueta-actual"> Foto actual guardada</div>
+            {% else %}
+                <img src="{{ url_for('static', filename='img/user.png') }}"
+                     id="vistaPerfil" class="imagen-perfil" alt="Foto perfil">
+            {% endif %}
+
+            <div class="grupo-botones-perfil">
+                <label for="foto_perfil" class="btn-accion subir"> Subir / Cambiar Foto</label>
+            </div>
+            <!--name="foto_perfil" → Flask lo recibe con request.files.get('foto_perfil') -->
+            <input type="file" id="foto_perfil" name="foto_perfil"
+                   accept="image/*" style="display:none;">
+        </div>
+
+        <!-- ── DATOS BÁSICOS ────────────────────────────────── -->
+        <div class="campo">
+            <label>Nombre del Local</label>
+            <input type="text" name="nombre"
+                   value="{{ local.nombre_local if local else '' }}" required>
+        </div>
+
+        <div class="campo">
+            <label>Tipo de Producto</label>
+            <select name="tipo">
+                {% set tipo_actual = local.tipo_producto if local else '' %}
+                <option value="Comida"             {% if tipo_actual == 'Comida' %}selected{% endif %}>Comida</option>
+                <option value="Ropa"               {% if tipo_actual == 'Ropa' %}selected{% endif %}>Ropa</option>
+                <option value="Tecnologia"         {% if tipo_actual == 'Tecnologia' %}selected{% endif %}>Tecnología</option>
+                <option value="Productos variados" {% if tipo_actual == 'Productos variados' %}selected{% endif %}>Productos variados</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label>Horario</label>
+            <input type="text" name="horario"
+                   value="{{ local.horario if local else '' }}">
+        </div>
+
+        <div class="campo">
+            <label>Nombre del Encargado</label>
+            <input type="text" name="encargado"
+                   value="{{ local.encargado if local else '' }}">
+        </div>
+
+        <div class="campo">
+            <label>Teléfono</label>
+            <input type="tel" name="telefono"
+                   value="{{ local.Telefono if local else '' }}">
+        </div>
+
+        <!-- ── IMAGEN PRINCIPAL ─────────────────────────────── -->
+        <div class="campo">
+            <label> Imagen Principal del Local</label>
+
+            {% if local and local.imagen_principal %}
+                <img src="{{ url_for('static', filename='imagenes_local/' ~ local.imagen_principal) }}"
+                     class="img-actual" alt="Imagen principal actual">
+                <div class="etiqueta-actual"> Imagen principal actual</div>
+            {% endif %}
+
+            <div style="margin-top:8px;">
+                <label for="imagen_principal" class="btn-accion subir"> Subir / Cambiar imagen principal</label>
+                <!-- name="imagen_principal" → Flask lo recibe con request.files.get('imagen_principal') -->
+                <input type="file" id="imagen_principal" name="imagen_principal"
+                       accept="image/*" style="display:none;">
+            </div>
+
+            <!-- Preview JS antes de guardar -->
+            <div id="vistaImagenPrincipal" class="imagen-principal-preview">
+                <span class="info-media">Selecciona un archivo para previsualizar</span>
+            </div>
+        </div>
+
+        <!-- ── GALERÍA (imagen1 a imagen5) ─────────────────── -
+        <div class="campo">
+            <label>🖼 Galería de Imágenes (hasta 5 fotos)</label>
+            <div class="galeria-moderna" style="grid-template-columns: repeat(auto-fill, minmax(140px,1fr));">
+                {% for i in range(1, 6) %}
+                    {% set campo = 'imagen' ~ i %}
+                    {% set valor = local[campo] if local and local[campo] else None %}
+                    <div class="slot-galeria">
+                        <label>Foto {{ i }}</label>
+                        {% if valor %}
+                            <img src="{{ url_for('static', filename='imagenes_local/' ~ valor) }}"
+                                 class="img-actual" alt="imagen {{ i }}">
+                            <div class="etiqueta-actual">✔ Guardada</div>
+                        {% endif %}
+                        <!-- name="imagen1"..."imagen5" → Flask los recibe con request.files.get('imagen1') etc --
+                        <input type="file" name="{{ campo }}" accept="image/*">
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ── VIDEOS (video1, video2) ──────────────────────── --
+        <div class="campo">
+            <label>🎬 Videos del Local (hasta 2)</label>
+            <div class="galeria-moderna" style="grid-template-columns: repeat(auto-fill, minmax(200px,1fr));">
+                {% for i in range(1, 3) %}
+                    {% set campo = 'video' ~ i %}
+                    {% set valor = local[campo] if local and local[campo] else None %}
+                    <div class="slot-galeria">
+                        <label>Video {{ i }}</label>
+                        {% if valor %}
+                            <video src="{{ url_for('static', filename='videos_local/' ~ valor) }}"
+                                   controls style="width:100%; max-height:120px; border-radius:12px; margin:4px 0;"></video>
+                            <div class="etiqueta-actual">✔ Guardado</div>
+                        {% endif %}
+                        <!-- name="video1","video2" → Flask los recibe con request.files.get('video1') etc --
+                        <input type="file" name="{{ campo }}" accept="video/*">
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ── AUDIO DEL LOCAL ──────────────────────── -->
+        <div class="campo">
+
+            <label>Música del Local</label>
+
+            {% if local and local.audio1 %}
+
+                <div class="media-card" style="padding:15px;">
+
+                    <audio controls>
+                        <source src="{{ url_for('static', filename='audios_local/' ~ local.audio1) }}">
+                    </audio>
+
+                    <div class="etiqueta-actual">
+                        Audio actual guardado
+                    </div>
+
+                    <div class="info-media">
+                        {{ local.audio1 }}
+                    </div>
+
+                    <div style="margin-top:10px;">
+
+                        <a href="{{ url_for('eliminar_audio_local') }}"
+                        class="btn-accion borrar"
+                        onclick="return confirm('¿Eliminar este audio?')">
+
+                            Eliminar Audio
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+            <div style="margin-top:15px;">
+
+                <label for="audio1" class="btn-accion subir">
+                    Subir / Cambiar Audio
+                </label>
+
+                <input
+                    type="file"
+                    id="audio1"
+                    name="audio1"
+                    accept="audio/*"
+                    style="display:none;">
+
+                <div class="nombre-audio" id="texto_audio1">
+                    Ningún archivo seleccionado
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ── BOTÓN GUARDAR ────────────────────────────────── -->
+        <button type="submit" class="guardar">Guardar Información</button>
+
+    </div><!-- /formulario -->
+  </form><!-- /form -->
+
+    <div class="volver-final">
+        <a href="{{ url_for('menu_vendedor') }}" class="btn-volver-final">← Volver al Menú</a>
+    </div>
+</div><!-- /contenedor -->
+
+
+<!-- ═══════════ SCRIPTS ═══════════ -->
+
+<!-- Preview de foto de perfil antes de guardar -->
+<script>
+    const inputPerfil = document.getElementById('foto_perfil');
+    const vistaPerfil = document.getElementById('vistaPerfil');
+
+    inputPerfil.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            vistaPerfil.src = URL.createObjectURL(file);
+        }
+    });
+</script>
+
+<!-- Preview de imagen principal antes de guardar -->
+<script>
+    const inputPrincipal = document.getElementById('imagen_principal');
+    const vistaDiv       = document.getElementById('vistaImagenPrincipal');
+
+    inputPrincipal.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        vistaDiv.innerHTML = '';
+        if (file) {
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(file);
+            img.style.cssText = 'width:90px;height:90px;object-fit:cover;border-radius:14px;';
+            const info = document.createElement('span');
+            info.className = 'info-media';
+            info.textContent = file.name.substring(0, 30);
+            vistaDiv.appendChild(img);
+            vistaDiv.appendChild(info);
+        } else {
+            vistaDiv.innerHTML = '<span class="info-media">Selecciona un archivo para previsualizar</span>';
+        }
+    });
+</script>
+
+<script>
+
+const inputAudio = document.getElementById("audio1");
+const textoAudio = document.getElementById("texto_audio1");
+
+if(inputAudio){
+
+    inputAudio.addEventListener("change", function(){
+
+        if(this.files.length > 0){
+
+            textoAudio.innerHTML =
+                "🎵 " + this.files[0].name;
+
+            textoAudio.style.color = "#27ae60";
+
+        }else{
+
+            textoAudio.innerHTML =
+                "Ningún archivo seleccionado";
+
+        }
+
+    });
+
+}
+
+</script>
+
+<footer class="pie-pagina">
+        <img src="{{ url_for('static', filename='img/CM360logo.webp') }}"
+             alt="Conecta Mercado 360" class="pie-logo" loading="lazy">
+        <h2 class="pie-mensaje">¡Damos gracias a todos los locatarios que nos
+            <br>permitieron usar su información para esta página web!</h2>
+        <img src="{{ url_for('static', filename='img/novalogoBLANCO.webp') }}"
+             alt="Novarket" class="pie-logo" loading="lazy">
+</footer>
+
+</body>
+</html>

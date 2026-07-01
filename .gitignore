@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.env
+.venv/
+venv/
+instance/
+bd_novarket.sql
+compass-connections.json
+static/comprobantes/
+static/fotos/
+static/fotos_perfil/
+static/fotos_local/
+static/imagenes_local/
+static/audios_local/
+static/videos_local/
+static/uploads/
+static/productos/WhatsApp_*

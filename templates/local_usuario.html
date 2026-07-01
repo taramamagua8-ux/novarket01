@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='img/NovamarketLogoDEFINITIVO.png') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ local.nombre_local }} · NovaMarket</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/NovamarketLogoDEFINITIVO.png') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#c31432 0%,#240b36 100%);min-height:100vh;padding:30px 20px}
+        .card-local{max-width:950px;margin:0 auto;background:rgba(255,255,255,.96);border-radius:48px;overflow:hidden;box-shadow:0 25px 40px -12px rgba(0,0,0,.35)}
+        .contenido-local{padding:40px}
+        .foto-perfil{width:180px;height:180px;border-radius:50%;object-fit:cover;background:#f2f4f8;margin-bottom:25px}
+        .nombre-local{font-size:2.5rem;font-weight:800;color:#1a1a2e;margin-bottom:12px}
+        .badge-tipo{background:#f39c12;display:inline-block;padding:6px 20px;border-radius:60px;font-weight:700;color:#1e2a3e;margin-bottom:25px}
+        .datos-completos{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:20px 0}
+        .dato-item{background:#f8fafc;padding:14px 22px;border-radius:50px;display:flex;gap:8px;flex-wrap:wrap}
+        .etiqueta{font-weight:800;color:#2c3e50}.valor{font-weight:500;color:#1e293b;word-break:break-word}
+        .seccion-productos{padding:30px 40px 45px;background:#fff;border-top:1px solid #edecf0}
+        .titulo-productos{font-size:1.8rem;font-weight:700;margin-bottom:25px;border-left:5px solid #c31432;padding-left:18px;color:#1a1a2e}
+        .productos{
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:18px;
+        }
+        
+        .producto{
+            background:#ffffff;
+            border-radius:28px;
+            overflow:hidden;
+            box-shadow:0 10px 25px rgba(0,0,0,.08);
+            transition:.25s;
+            border:1px solid #e5e7eb;
+        }
+
+        .producto:hover{
+            transform:translateY(-6px);
+            box-shadow:0 18px 35px rgba(0,0,0,.15);
+        }
+
+        .producto-imagen{
+            width:100%;
+            height:160px;
+            object-fit:cover;
+            background:#f1f5f9;
+        }
+
+        .producto-contenido{
+            padding:14px;
+        }
+
+        .producto-nombre{
+            font-size:1.05rem;
+            line-height: 1.2;
+            font-weight:800;
+            color:#1a1a2e;
+            margin-bottom:10px;
+        }
+
+        .producto-marca{
+            display:inline-block;
+            background:#f39c12;
+            color:#fff;
+            padding:5px 14px;
+            border-radius:50px;
+            font-size:.8rem;
+            font-weight:700;
+            margin-bottom:12px;
+        }
+
+        .producto-info{
+            color:#475569;
+            margin:5px 0;
+            font-size:.95rem;
+        }
+
+        .stock{
+            margin-top:10px;
+            font-weight:700;
+            color:#15803d;
+        }
+
+        .stock-agotado{
+            color:#dc2626;
+        }
+        .producto h3{color:#1a1a2e;margin-bottom:12px}.producto p{color:#475569;margin:6px 0}
+        .precio{font-size:1.25rem;font-weight:800;color:#15803d;margin-top:12px}
+        .vacio{background:#f1f5f9;border-radius:30px;padding:35px;text-align:center;color:#475569}
+        .volver{text-align:center;margin:28px auto}.btn-volver{display:inline-block;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.3);padding:12px 32px;border-radius:60px;color:white;text-decoration:none;font-weight:600}
+        footer{text-align:center;margin-top:30px;color:rgba(255,255,255,.7);font-size:.8rem}
+        @media(max-width:700px){.contenido-local,.seccion-productos{padding:25px}.nombre-local{font-size:1.8rem}.foto-perfil{width:140px;height:140px}}
+
+        /* ===== BOTON COMPRAR ===== */
+        .btn-comprar{
+            margin-top:14px;
+            width:100%;
+            min-height:50px;
+            border:none;
+            border-radius:14px;
+            background:#15803d;
+            color:#ffffff;
+            font-size:16px;
+            font-weight:800;
+            cursor:pointer;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        
+        .btn-comprar:hover{
+            background:#0f6b30;
+            transform:translateY(-2px);
+        }
+
+        .btn-comprar:disabled{
+            background:#94a3b8;
+            cursor:not-allowed;
+            transform:none;
+        }
+
+        /* ===== MODAL ===== */
+        .modal{
+            display:none;
+            position:fixed;
+            top:0;left:0;
+            width:100%;height:100%;
+            background:rgba(0,0,0,.6);
+            justify-content:center;
+            align-items:center;
+            z-index:999;
+        }
+        .modal.activo{
+            display:flex;
+        }
+        .modal-caja{
+            background:white;
+            width:420px;
+            max-width:90%;
+            border-radius:28px;
+            padding:30px;
+            position:relative;
+        }
+        .modal-cerrar{
+            position:absolute;
+            right:18px;top:14px;
+            font-size:26px;
+            color:#888;
+            cursor:pointer;
+        }
+        .modal-caja h2{
+            text-align:center;
+            color:#1a1a2e;
+            margin-bottom:18px;
+        }
+        .modal-caja label{
+            display:block;
+            font-size:13px;
+            font-weight:700;
+            color:#475569;
+            margin:10px 0 4px;
+        }
+        .modal-caja input{
+            width:100%;
+            height:48px;
+            border:1px solid #e2e8f0;
+            border-radius:12px;
+            padding:0 14px;
+            font-size:15px;
+        }
+        .modal-cantidad{
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:14px;
+            margin:18px 0;
+        }
+        .modal-cantidad button{
+            width:42px;height:42px;
+            border:none;
+            border-radius:10px;
+            background:#1a1a2e;
+            color:white;
+            font-size:22px;
+            cursor:pointer;
+        }
+        .modal-cantidad input{
+            width:60px;
+            height:42px;
+            text-align:center;
+            border:1px solid #e2e8f0;
+            border-radius:10px;
+            font-size:18px;
+        }
+        .modal-total{
+            text-align:center;
+            font-size:22px;
+            font-weight:800;
+            color:#15803d;
+            margin:10px 0 18px;
+        }
+        .modal-confirmar{
+            width:100%;
+            height:52px;
+            border:none;
+            border-radius:14px;
+            background:#15803d;
+            color:white;
+            font-size:17px;
+            font-weight:700;
+            cursor:pointer;
+        }
+
+        @media(max-width:1000px){
+            .productos{
+                grid-template-columns:repeat(2,1fr);
+            }
+        }
+
+        @media(max-width:650px){
+            .productos{
+                grid-template-columns:1fr;
+            }
+        }
+
+        .modal-caja input[readonly]{
+            background:#f8fafc;
+            color:#1e293b;
+            font-weight:600;
+            cursor:not-allowed;
+        }
+
+        .pie-pagina {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 30px 50px;
+            width: 100%;
+            background: linear-gradient(90deg, #4e0202 0%, #801627 50%, #05304f 100%);
+            border-top: 2px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        .pie-logo {
+            height: 70px;
+            width: auto;
+            object-fit: contain;
+            opacity: 0.9;
+        }
+        
+        .pie-mensaje {
+            font-family: 'Anton', sans-serif;
+            font-size: 25px;
+            letter-spacing: 4px;
+            text-align: center;
+            text-transform: uppercase;
+            background: white;
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: brilloTexto 4s linear infinite;
+        }
+
+        .header-local{
+            display:flex;
+            align-items:center;
+            gap:30px;
+            flex-wrap:wrap;
+            margin-bottom:25px;
+        }
+
+        .reproductor-local{
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+        }
+
+        .btn-audio{
+            background:linear-gradient(135deg,#15803d,#22c55e);
+            color:white;
+            border:none;
+            border-radius:50px;
+            padding:14px 24px;
+            font-size:15px;
+            font-weight:700;
+            cursor:pointer;
+            transition:.25s;
+            box-shadow:0 8px 20px rgba(0,0,0,.15);
+        }
+
+        .btn-audio:hover{
+            transform:translateY(-2px);
+        }
+
+        .btn-audio.pausado{
+            background:linear-gradient(135deg,#dc2626,#ef4444);
+        }
+
+        .header-local{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:30px;
+}
+
+.reproductor-local{
+    width:350px;
+    background:#ffffff;
+    border-radius:24px;
+    padding:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,.15);
+}
+
+.reproductor-local h3{
+    margin-bottom:12px;
+    color:#1a1a2e;
+}
+
+.reproductor-local audio{
+    width:100%;
+}
+        
+    </style>
+</head>
+<body>
+    <div class="card-local">
+        <div class="contenido-local">
+            <div class="header-local">
+                {% if local.foto_perfil %}
+                <img class="foto-perfil"
+                    src="{{ url_for('static', filename='fotos_local/' ~ local.foto_perfil) }}"
+                    alt="{{ local.nombre_local }}">
+                {% else %}
+                <img class="foto-perfil"
+                    src="{{ url_for('static', filename='img/abarrotes.webp') }}"
+                    alt="{{ local.nombre_local }}">
+                {% endif %}
+
+                {% if local.audio1 %}
+                <div class="reproductor-local">
+
+                    <h3>Música del Local</h3>
+
+                    <audio controls>
+                        <source src="{{ url_for('static', filename='audios_local/' ~ local.audio1) }}">
+                    </audio>
+
+                </div>
+                {% endif %}
+
+                   
+
+                </div>
+            <div class="nombre-local">{{ local.nombre_local or ('Local ' ~ local.num_local) }}</div>
+            <div class="badge-tipo">{{ local.tipo_producto or local.tipo_local or 'Productos variados' }}</div>
+            <div class="datos-completos">
+                <div class="dato-item"><span class="etiqueta">Número:</span><span class="valor">{{ local.num_local }}</span></div>
+                <div class="dato-item"><span class="etiqueta">Horario:</span><span class="valor">{{ local.horario or 'No disponible' }}</span></div>
+                <div class="dato-item"><span class="etiqueta">Encargado:</span><span class="valor">{{ local.encargado or 'No disponible' }}</span></div>
+                <div class="dato-item"><span class="etiqueta">Teléfono:</span><span class="valor">{{ local.Telefono or 'No disponible' }}</span></div>
+            </div>
+        </div>
+        <section class="seccion-productos">
+            <h2 class="titulo-productos">Productos del local</h2>
+            {% if productos %}
+            <div class="productos">
+                {% for producto in productos %}
+                <article class="producto">
+
+                    {% if producto.imagen %}
+                        <img
+                            class="producto-imagen"
+                            src="{{ url_for('static', filename='productos/' ~ producto.imagen) }}"
+                            alt="{{ producto.nombre }}">
+                    {% else %}
+                        <img
+                            class="producto-imagen"
+                            src="{{ url_for('static', filename='img/sin-imagen.png') }}"
+                            alt="Sin imagen">
+                    {% endif %}
+
+                    <div class="producto-contenido">
+
+                        <div class="producto-nombre">
+                            {{ producto.nombre }}
+                        </div>
+
+                        <div class="producto-marca">
+                            {{ producto.Marca }}
+                        </div>
+
+                        <div class="producto-info">
+                            Categoría:
+                            {{ producto.tipo_producto or 'General' }}
+                        </div>
+
+                        <div class="producto-info">
+                            Peso:
+                            {{ producto.Peso or 'No especificado' }}
+                        </div>
+
+                        <div class="producto-info">
+                            Tamaño:
+                            {{ producto['Tamaño'] or 'No especificado' }}
+                        </div>
+
+                        {% if producto.stock > 0 %}
+                            <div class="stock">
+                                ✅ Disponibles: {{ producto.stock }}
+                            </div>
+                        {% else %}
+                            <div class="stock stock-agotado">
+                                ❌ Agotado
+                            </div>
+                        {% endif %}
+
+                        <div class="precio">
+                            ${{ '%.2f'|format(producto.precio) }}
+                        </div>
+
+                        {% if invitado %}
+
+                        <button
+                            class="btn-comprar"
+                            {% if producto.stock <= 0 %}disabled{% endif %}
+                            onclick="mostrarAvisoLogin()">
+
+                            Comprar
+
+                        </button>
+
+                        {% else %}
+
+                        <button
+                            class="btn-comprar"
+                            {% if producto.stock <= 0 %}disabled{% endif %}
+                            onclick="abrirModal(
+                                {{ producto.id_producto }},
+                                '{{ producto.nombre }}',
+                                {{ producto.precio }},
+                                {{ producto.stock }}
+                            )">
+
+                            Comprar
+
+                        </button>
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="vacio">Este local todavía no tiene productos publicados.</div>
+            {% endif %}
+        </section>
+    </div>
+    <div class="volver"><a href="{{ url_for('volver_menu') }}" class="btn-volver">← Volver al menú</a></div>
+    <footer>NovaMarket · Apoya el comercio local</footer>
+
+    <!-- ===== MODAL DE COMPRA ===== -->
+    <div class="modal" id="modalCompra">
+        <div class="modal-caja">
+            <span class="modal-cerrar" onclick="cerrarModal()">✖</span>
+            <h2 id="modalNombreProducto">Producto</h2>
+
+            <form action="{{ url_for('comprar') }}" method="POST">
+                <input type="hidden" name="id_producto" id="inputIdProducto">
+
+                <label>Nombre</label>
+                <input
+                    type="text"
+                    name="nombre"
+                    value="{{ cliente.usuario if cliente else '' }}"
+                    readonly>
+
+                <label>Teléfono</label>
+                <input
+                    type="text"
+                    name="telefono"
+                    value="{{ cliente.telefono if cliente else '' }}"
+                    readonly>
+
+                <label>Dirección</label>
+                <input
+                    type="text"
+                    name="direccion"
+                    value="{{ cliente.calle if cliente else '' }} {{ cliente.num_ext if cliente else '' }}, {{ cliente.colonia_barrio if cliente else '' }}"
+                    readonly>
+
+                <div class="modal-cantidad">
+                    <button type="button" onclick="restar()">-</button>
+                    <input type="number" name="cantidad" id="inputCantidad" value="1" min="1" readonly>
+                    <button type="button" onclick="sumar()">+</button>
+                </div>
+
+                <div class="modal-total">Total: $<span id="modalTotal">0.00</span></div>
+
+                <button type="submit" class="modal-confirmar">Confirmar compra</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let precioActual = 0;
+        let cantidadActual = 1;
+
+        let stockDisponible = 0;
+
+        function abrirModal(idProducto, nombre, precio, stock){
+
+            stockDisponible = stock;
+
+            precioActual = precio;
+            cantidadActual = 1;
+
+            document.getElementById('inputIdProducto').value = idProducto;
+            document.getElementById('modalNombreProducto').textContent = nombre;
+            document.getElementById('inputCantidad').value = 1;
+
+            actualizarTotal();
+
+            document.getElementById('modalCompra').classList.add('activo');
+        }
+
+
+        function cerrarModal(){
+            document.getElementById('modalCompra').classList.remove('activo');
+        }
+
+        function sumar(){
+
+            if(cantidadActual < stockDisponible){
+
+                cantidadActual++;
+
+                document.getElementById('inputCantidad').value = cantidadActual;
+
+                actualizarTotal();
+
+            }else{
+
+                alert(
+                    "Solo hay " +
+                    stockDisponible +
+                    " unidades disponibles"
+                );
+
+            }
+
+        }
+
+        function restar(){
+            if(cantidadActual > 1){
+                cantidadActual--;
+                document.getElementById('inputCantidad').value = cantidadActual;
+                actualizarTotal();
+            }
+        }
+
+        function actualizarTotal(){
+            const total = precioActual * cantidadActual;
+            document.getElementById('modalTotal').textContent = total.toFixed(2);
+        }
+
+        function mostrarAvisoLogin(){
+
+            let respuesta = confirm(
+                "Debes iniciar sesión para realizar compras.\n\n¿Deseas iniciar sesión?"
+            );
+
+            if(respuesta){
+
+                window.location.href =
+                "{{ url_for('acceso') }}";
+
+            }
+
+        }
+
+    </script>
+
+    
+
+    <footer class="pie-pagina">
+        <img src="{{ url_for('static', filename='img/CM360logo.webp') }}"
+             alt="Conecta Mercado 360" class="pie-logo" loading="lazy">
+        <h2 class="pie-mensaje">¡Damos gracias a todos los locatarios que nos
+            <br>permitieron usar su información para esta página web!</h2>
+        <img src="{{ url_for('static', filename='img/novalogoBLANCO.webp') }}"
+             alt="Novarket" class="pie-logo" loading="lazy">
+</footer>
+</body>
+</html>

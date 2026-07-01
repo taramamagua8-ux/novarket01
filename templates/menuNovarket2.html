@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='img/NovamarketLogoDEFINITIVO.png') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menú de Vendedor - Novarket</title>
+
+    <!-- Preloads: lo más visible primero -->
+    <link rel="preload" as="image"
+          href="{{ url_for('static', filename='img/navbar.png') }}">
+    <link rel="preload" as="video"
+          href="{{ url_for('static', filename='video/navbardef1.webm') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style4.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome sin bloquear render -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+          media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    </noscript>
+</head>
+<body>
+    <div class="logos-superiores">
+        <img src="{{ url_for('static', filename='img/novalogoBLANCO.webp') }}" alt="Logo 1">
+        <img src="{{ url_for('static', filename='img/CM360logo.webp') }}" alt="Logo 2">
+    </div>
+
+    <header class="navbar-contenedor">
+
+        <img src="{{ url_for('static', filename='img/navbar.png') }}"
+             alt="Navbar" class="navbar-imagen" fetchpriority="high">
+
+        <!-- Logo 3D: se inyecta solo cuando es visible -->
+        <div class="contenedor-3d" id="contenedor-3d"></div>
+
+        <main class="pagina-contenido">
+            <div class="carrusel-contenedor">
+                <video class="video-promocional"
+                       autoplay muted loop playsinline
+                       preload="none"
+                       poster="{{ url_for('static', filename='img/NovamarketLogoDEFINITIVO.png') }}">
+                    <source src="{{ url_for('static', filename='video/RecorridoMercado.webm') }}"
+                            type="video/webm">
+                    <source src="{{ url_for('static', filename='video/navbardef1.mp4') }}"
+                            type="video/mp4">
+                </video>
+            </div>
+        </main>
+
+    </header>
+
+    <h2 class="titulo-tiendas">¡MIRA TODOS NUESTROS LOCALES!</h2>
+
+    <section class="seccion-tiendas">
+        {% for local in locales %}
+        <a href="{{ url_for('detalle_local', id_local=local.id_local) }}" class="card__article">
+            {% if local.imagen_principal %}
+                <img src="{{ url_for('static', filename='imagenes_local/' ~ local.imagen_principal) }}"
+                     alt="{{ local.nombre_local }}" class="card__img" loading="lazy">
+            {% elif local.foto_perfil %}
+                <img src="{{ url_for('static', filename='fotos_local/' ~ local.foto_perfil) }}"
+                     alt="{{ local.nombre_local }}" class="card__img" loading="lazy">
+            {% else %}
+                <img src="{{ url_for('static', filename='img/abarrotes.webp') }}"
+                     alt="{{ local.nombre_local }}" class="card__img" loading="lazy">
+            {% endif %}
+            <div class="card__data">
+                <h2 class="card__title">{{ local.nombre_local or ('Local ' ~ local.num_local) }}</h2>
+            </div>
+        </a>
+        {% else %}
+        <p style="color:white; text-align:center; width:100%;">Aún no hay locales registrados.</p>
+        {% endfor %}
+    </section>
+
+    <!-- Scripts al final -->
+    <script>
+        const obs = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                const mv = document.createElement('model-viewer');
+                mv.className = 'objeto-3d';
+                mv.src = "{{ url_for('static', filename='img/LogoNovarket5.glb') }}";
+                mv.setAttribute('camera-controls', '');
+                mv.setAttribute('interaction-prompt', 'none');
+                mv.setAttribute('camera-orbit', '0deg 75deg auto');
+                mv.setAttribute('field-of-view', '40deg');
+                mv.setAttribute('auto-rotate', '');
+                mv.setAttribute('rotation-per-second', '25deg');
+                document.getElementById('contenedor-3d').appendChild(mv);
+
+                const s = document.createElement('script');
+                s.type = 'module';
+                s.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.2.0/model-viewer.min.js';
+                document.body.appendChild(s);
+
+                obs.disconnect();
+            }
+        });
+        obs.observe(document.getElementById('contenedor-3d'));
+    </script>
+
+    <footer class="pie-pagina">
+        <img src="{{ url_for('static', filename='img/CM360logo.webp') }}"
+             alt="Conecta Mercado 360" class="pie-logo" loading="lazy">
+        <h2 class="pie-mensaje">¡Damos gracias a todos los locatarios que nos
+            <br>permitieron usar su información para esta página web!</h2>
+        <img src="{{ url_for('static', filename='img/novalogoBLANCO.webp') }}"
+             alt="Novarket" class="pie-logo" loading="lazy">
+
+        <div class="menu-opciones">
+            <a href="{{ url_for('promociones_vendedor') }}" class="opcion-menu">
+                <i class="fa-solid fa-tags"></i>
+                <span>Mis promociones</span>
+            </a>
+            <a href="{{ url_for('productos_vendedor') }}" class="opcion-menu">
+                <i class="fa-solid fa-box"></i>
+                <span>Mis productos</span>
+            </a>
+            <a href="{{ url_for('historial_ventas') }}" class="opcion-menu">
+                <i class="fa-solid fa-money-bill-trend-up"></i>
+                Historial de Ventas
+            </a>
+            <a href="{{ url_for('mi_local') }}" class="opcion-menu">
+                <i class="fa-solid fa-store"></i>
+                <span>Mi local</span>
+            </a>
+            <a href="{{ url_for('logout') }}" class="opcion-menu cerrar-sesion">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Cerrar sesión</span>
+            </a>
+        </div>
+    </footer>
+
+</body>
+</html>

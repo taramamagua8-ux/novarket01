@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='img/NovamarketLogoDEFINITIVO.png') }}">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Detalle Producto</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Anton',sans-serif;
+}
+
+body{
+
+    min-height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:
+    linear-gradient(
+    135deg,
+    #f4f4f4,
+    #d7d7d7,
+    #8b98ad
+    );
+
+}
+
+/* CONTENEDOR PRINCIPAL */
+
+.ventana{
+
+    width:1150px;
+    height:700px;
+
+    border-radius:25px;
+
+    overflow:hidden;
+
+    box-shadow:
+    0 0 40px rgba(0,0,0,.4);
+
+}
+
+/* CABECERA */
+
+.cabecera{
+
+    height:110px;
+
+    background:
+    linear-gradient(
+    90deg,
+    #880018,
+    #bf0028,
+    #7e0016
+    );
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    color:white;
+
+    font-size:65px;
+
+    letter-spacing:2px;
+
+}
+
+/* CUERPO */
+
+.cuerpo{
+
+    height:590px;
+
+    padding:25px;
+
+    background:
+    linear-gradient(
+    135deg,
+    #d0f4de,
+    #95d5b2,
+    #2d6a4f
+    );
+
+}
+
+/* CONTENIDO */
+
+.contenido{
+
+    display:flex;
+
+    gap:30px;
+
+}
+
+/* LADO IZQUIERDO */
+
+.ladoIzquierdo{
+
+    width:450px;
+
+}
+
+/* IMAGEN */
+
+.imagenProducto{
+
+    width:450px;
+    height:360px;
+
+    border-radius:25px;
+
+    overflow:hidden;
+
+    border:10px solid #d9efe3;
+
+    background:white;
+
+    box-shadow:
+    0 0 20px rgba(0,0,0,.3);
+
+}
+
+.imagenProducto img{
+
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+
+}
+
+/* BOTONES */
+
+.botones{
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:15px;
+
+    margin-top:20px;
+
+}
+
+.btnComprar,
+.btnVolver{
+
+    position:relative;
+
+    overflow:hidden;
+
+    border:none;
+
+    cursor:pointer;
+
+    color:white;
+
+    border-radius:20px;
+
+    transition:.3s;
+
+}
+
+.btnComprar:hover,
+.btnVolver:hover{
+
+    transform:scale(1.05);
+
+}
+
+.btnComprar::before,
+.btnVolver::before{
+
+    content:"";
+
+    position:absolute;
+
+    top:0;
+    left:-100%;
+
+    width:100%;
+    height:100%;
+
+    background:
+    linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,.4),
+    transparent
+    );
+
+    transition:.6s;
+
+}
+
+.btnComprar:hover::before,
+.btnVolver:hover::before{
+
+    left:100%;
+
+}
+
+.btnComprar{
+
+    width:210px;
+    height:85px;
+
+    background:
+    linear-gradient(
+    #b4ef57,
+    #67bf1f
+    );
+
+    font-size:40px;
+
+}
+
+.btnVolver{
+
+    width:190px;
+    height:85px;
+
+    background:
+    linear-gradient(
+    #ff2755,
+    #af002a
+    );
+
+    font-size:35px;
+
+}
+
+/* PANEL DERECHO */
+
+.panel{
+
+    flex:1;
+
+    background:
+    linear-gradient(
+    135deg,
+    #ffffff,
+    #dde8f4
+    );
+
+    border-radius:25px;
+
+    padding:25px;
+
+}
+
+/* TITULO */
+
+.nombreProducto{
+
+    text-align:center;
+
+    color:white;
+
+    font-size:55px;
+
+    text-shadow:
+    3px 3px #880018;
+
+}
+
+/* CAMPOS */
+
+.campo{
+
+    height:70px;
+
+    margin-top:20px;
+
+    background:white;
+
+    border-radius:15px;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    color:#2348bb;
+
+    font-size:30px;
+
+}
+
+/* CONTROL CANTIDAD */
+
+.controlCantidad{
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    gap:15px;
+
+    margin-top:25px;
+
+}
+
+.controlCantidad button{
+
+    width:70px;
+    height:70px;
+
+    border:none;
+
+    border-radius:15px;
+
+    background:
+    linear-gradient(
+    #2e74ff,
+    #173bb0
+    );
+
+    color:white;
+
+    font-size:40px;
+
+    cursor:pointer;
+
+}
+
+.controlCantidad input{
+
+    width:120px;
+    height:70px;
+
+    border:none;
+
+    border-radius:15px;
+
+    text-align:center;
+
+    font-size:35px;
+
+    color:#2348bb;
+
+}
+
+/* MODAL */
+
+.modal{
+
+    display:none;
+
+    position:fixed;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:100%;
+
+    background:rgba(0,0,0,.7);
+
+    justify-content:center;
+    align-items:center;
+
+}
+
+.formulario{
+
+    width:650px;
+
+    background:white;
+
+    border-radius:25px;
+
+    padding:30px;
+
+}
+
+.cerrar{
+
+    float:right;
+
+    color:red;
+
+    font-size:35px;
+
+    cursor:pointer;
+
+}
+
+.formulario h1{
+
+    text-align:center;
+
+    color:#2647b8;
+
+    font-size:55px;
+
+}
+
+.formulario input{
+
+    width:100%;
+
+    height:60px;
+
+    margin-top:15px;
+
+    border:3px solid #444;
+
+    border-radius:15px;
+
+    text-align:center;
+
+    font-size:20px;
+
+    font-family:Arial;
+
+}
+
+.confirmar{
+
+    width:220px;
+    height:65px;
+
+    margin-top:20px;
+
+    border:none;
+
+    border-radius:15px;
+
+    background:
+    linear-gradient(
+    #b4ef57,
+    #67bf1f
+    );
+
+    color:white;
+
+    font-size:30px;
+
+    cursor:pointer;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="ventana">
+
+    <div class="cabecera">
+
+        <span id="nombreProducto">
+            PRODUCTO
+        </span>
+
+    </div>
+
+    <div class="cuerpo">
+
+        <div class="contenido">
+
+            <!-- IZQUIERDA -->
+
+            <div class="ladoIzquierdo">
+
+                <div class="imagenProducto">
+
+                    <img
+                    id="imagenProducto"
+                    src=""
+                    alt="Producto">
+
+                </div>
+
+                <div class="botones">
+
+                    <button
+                    class="btnComprar"
+                    onclick="abrirModal()">
+
+                    COMPRAR
+
+                    </button>
+
+                    <button
+                    class="btnVolver"
+                    onclick="volverPagina()">
+
+                    VOLVER
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- DERECHA -->
+
+            <div class="panel">
+
+                <div class="campo">
+
+                    Precio Unitario: $
+
+                    <span id="precioProducto">
+                        0.00
+                    </span>
+
+                </div>
+
+                <div class="campo">
+
+                    Cantidad
+
+                </div>
+
+                <div class="controlCantidad">
+
+                    <button onclick="restar()">
+                        -
+                    </button>
+
+                    <input
+                    type="text"
+                    id="cantidad"
+                    value="1"
+                    readonly>
+
+                    <button onclick="sumar()">
+                        +
+                    </button>
+
+                </div>
+
+                <div class="campo">
+
+                    Total: $
+
+                    <span id="precioTotal">
+                        0.00
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MODAL -->
+
+<div
+class="modal"
+id="modalCompra">
+
+    <div class="formulario">
+
+        <span
+        class="cerrar"
+        onclick="cerrarModal()">
+
+        ✖
+
+        </span>
+
+        <h1>
+
+            Para Comprar
+
+        </h1>
+
+        <input
+        type="text"
+        placeholder="Nombre">
+
+        <input
+        type="text"
+        placeholder="Teléfono">
+
+        <input
+        type="text"
+        placeholder="Dirección">
+
+        <center>
+
+            <button
+            class="confirmar">
+
+            CONFIRMAR
+
+            </button>
+
+        </center>
+
+    </div>
+
+</div>
+
+<script>
+
+/*
+ESTOS DATOS DESPUÉS
+VENDRÁN DE SQL
+*/
+
+let producto = {
+
+    id:null,
+
+    nombre:"",
+
+    precio:0,
+
+    imagen:""
+
+};
+
+let cantidad = 1;
+
+/*
+EJEMPLO TEMPORAL
+BORRA ESTO CUANDO
+LO CONECTES A MYSQL
+*/
+
+producto = {
+
+    id:1,
+
+    nombre:"Producto",
+
+    precio:0,
+
+    imagen:"https://via.placeholder.com/600x600?text=Producto"
+
+};
+
+window.onload = function(){
+
+    cargarProducto();
+
+};
+
+function cargarProducto(){
+
+    document.getElementById(
+    "nombreProducto"
+    ).textContent =
+    producto.nombre;
+
+    document.getElementById(
+    "precioProducto"
+    ).textContent =
+    Number(producto.precio).toFixed(2);
+
+    document.getElementById(
+    "imagenProducto"
+    ).src =
+    producto.imagen;
+
+    actualizarTotal();
+
+}
+
+function actualizarTotal(){
+
+    let total =
+    Number(producto.precio)
+    * cantidad;
+
+    document.getElementById(
+    "cantidad"
+    ).value =
+    cantidad;
+
+    document.getElementById(
+    "precioTotal"
+    ).textContent =
+    total.toFixed(2);
+
+}
+
+function sumar(){
+
+    cantidad++;
+
+    actualizarTotal();
+
+}
+
+function restar(){
+
+    if(cantidad > 1){
+
+        cantidad--;
+
+        actualizarTotal();
+
+    }
+
+}
+
+function abrirModal(){
+
+    document.getElementById(
+    "modalCompra"
+    ).style.display =
+    "flex";
+
+}
+
+function cerrarModal(){
+
+    document.getElementById(
+    "modalCompra"
+    ).style.display =
+    "none";
+
+}
+
+function volverPagina(){
+
+    window.location.href =
+    "productos.html";
+
+}
+
+</script>
+
+</body>
+</html>

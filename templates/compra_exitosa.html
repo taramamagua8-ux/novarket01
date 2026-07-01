@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='img/NovamarketLogoDEFINITIVO.png') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compra realizada · NovaMarket</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{
+            font-family:'Inter',sans-serif;
+            background:linear-gradient(135deg,#c31432 0%,#240b36 100%);
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+        }
+        .tarjeta{
+            background:rgba(255,255,255,.97);
+            border-radius:40px;
+            padding:50px 45px;
+            text-align:center;
+            max-width:420px;
+            box-shadow:0 25px 40px -12px rgba(0,0,0,.35);
+        }
+        .icono{
+            font-size:70px;
+            margin-bottom:10px;
+        }
+        h1{
+            color:#1a1a2e;
+            font-size:1.8rem;
+            margin-bottom:12px;
+        }
+        p{
+            color:#475569;
+            margin-bottom:30px;
+        }
+        .btn-volver{
+            display:inline-block;
+            background:#15803d;
+            color:white;
+            text-decoration:none;
+            font-weight:700;
+            padding:14px 36px;
+            border-radius:60px;
+            transition:.2s;
+        }
+        .btn-volver:hover{
+            background:#0f6b30;
+            transform:translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="tarjeta">
+        <div class="icono">🎉</div>
+        <h1>¡Tu compra ha sido realizada con éxito!</h1>
+        <p>Factura #{{ factura }}</p>
+
+        {% if id_local %}
+            <a href="{{ url_for('detalle_local', id_local=id_local) }}" class="btn-volver">← Volver al local</a>
+        {% else %}
+            <a href="{{ url_for('volver_menu') }}" class="btn-volver">← Volver al menú</a>
+        {% endif %}
+    </div>
+</body>
+</html>
